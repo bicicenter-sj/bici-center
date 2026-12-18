@@ -21,10 +21,10 @@
 </head>
 <body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
 
-  <!-- HEADER -->
+  <!-- HEADER LIMPIO PARA CLIENTES (3 clics en el logo abre Panel Dueño) -->
   <header class="bg-bc-black text-white sticky top-0 z-40 shadow-lg border-b border-zinc-800">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('client')">
+      <div class="flex items-center gap-3 cursor-pointer select-none" onclick="handleLogoSecretClick()">
         <img id="header-logo" src="logo.jpeg" alt="BICI CENTER Logo" class="h-11 w-auto max-w-[140px] rounded-md object-contain bg-white px-1 py-0.5 border border-zinc-700" onerror="this.classList.add('hidden'); document.getElementById('header-logo-fallback').classList.remove('hidden');" />
         <div id="header-logo-fallback" class="h-10 w-10 rounded-lg bg-bc-lime text-black font-black flex items-center justify-center text-lg hidden">B</div>
         <div>
@@ -33,10 +33,10 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <!-- Solo visible cuando el dueño está adentro del panel -->
+      <div id="owner-header-controls" class="hidden items-center gap-2">
         <span id="sync-status" class="hidden sm:inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">Conectando...</span>
-        <button onclick="switchView('client')" id="btn-nav-client" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-bc-lime text-black transition">Vista Cliente</button>
-        <button onclick="openOwnerLogin()" id="btn-nav-owner" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 transition border border-zinc-700">Panel Dueño</button>
+        <button onclick="switchView('client')" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-bc-lime hover:bg-bc-lime-light text-black transition">← Ver página pública</button>
       </div>
     </div>
   </header>
@@ -394,7 +394,27 @@
     let activeCat = 'Todas';
     const syncEl = document.getElementById('sync-status');
 
+    // Acceso secreto: 3 clics seguidos en el logo
+    let logoClicks = 0;
+    let logoClickTimer = null;
+    window.handleLogoSecretClick = function() {
+      logoClicks++;
+      clearTimeout(logoClickTimer);
+      if (logoClicks >= 3) {
+        logoClicks = 0;
+        window.openOwnerLogin();
+        return;
+      }
+      logoClickTimer = setTimeout(() => {
+        if (logoClicks === 1) {
+          window.switchView('client');
+        }
+        logoClicks = 0;
+      }, 600);
+    };
+
     function setSyncBadge(text, ok = true) {
+      if (!syncEl) return;
       syncEl.textContent = text;
       syncEl.className = ok
         ? 'hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#a3b818]/20 text-bc-lime border border-[#a3b818]/40'
@@ -661,14 +681,21 @@
     window.switchView = function(v) {
       document.getElementById('view-client').classList.toggle('hidden-view', v !== 'client');
       document.getElementById('view-owner').classList.toggle('hidden-view', v !== 'owner');
-      document.getElementById('btn-nav-client').className = v === 'client' ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-bc-lime text-black transition' : 'px-3 py-1.5 rounded-lg text-sm font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700';
-      document.getElementById('btn-nav-owner').className = v === 'owner' ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-bc-lime text-black transition' : 'px-3 py-1.5 rounded-lg text-sm font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700';
+      const ownerControls = document.getElementById('owner-header-controls');
+      if (v === 'owner') {
+        ownerControls.classList.remove('hidden');
+        ownerControls.classList.add('flex');
+      } else {
+        ownerControls.classList.add('hidden');
+        ownerControls.classList.remove('flex');
+      }
     };
 
     window.openOwnerLogin = function() {
       document.getElementById('login-modal').classList.remove('hidden');
       document.getElementById('owner-pass-input').value = '';
       document.getElementById('login-error').classList.add('hidden');
+      setTimeout(() => document.getElementById('owner-pass-input').focus(), 100);
     };
     window.closeOwnerLogin = function() { document.getElementById('login-modal').classList.add('hidden'); };
     window.verifyOwnerLogin = function() {
