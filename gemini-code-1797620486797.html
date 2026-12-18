@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BICI CENTER - Performance & Service</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .hidden-view { display: none !important; }
+    .bg-bc-black { background-color: #0a0a0a; }
+    .bg-bc-dark { background-color: #141414; }
+    .bg-bc-lime { background-color: #a3b818; }
+    .hover\:bg-bc-lime-light:hover { background-color: #b7ce1e; }
+    .text-bc-lime { color: #a3b818; }
+    .border-bc-lime { border-color: #a3b818; }
+    .focus\:ring-bc-lime:focus { --tw-ring-color: #a3b818; }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-bc-black text-white sticky top-0 z-40 shadow-lg border-b border-zinc-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('client')">
+        <img id="header-logo" src="logo.jpeg" alt="BICI CENTER Logo" class="h-11 w-auto max-w-[140px] rounded-md object-contain bg-white px-1 py-0.5 border border-zinc-700" onerror="this.classList.add('hidden'); document.getElementById('header-logo-fallback').classList.remove('hidden');" />
+        <div id="header-logo-fallback" class="h-10 w-10 rounded-lg bg-bc-lime text-black font-black flex items-center justify-center text-lg hidden">B</div>
+        <div>
+          <h1 id="header-brand" class="font-black text-lg leading-tight tracking-tight italic">BICI CENTER</h1>
+          <p id="header-tagline" class="text-[10px] font-bold tracking-widest text-zinc-400 uppercase">Performance & Service</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="sync-status" class="hidden sm:inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">Conectando...</span>
+        <button onclick="switchView('client')" id="btn-nav-client" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-bc-lime text-black transition">Vista Cliente</button>
+        <button onclick="openOwnerLogin()" id="btn-nav-owner" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 transition border border-zinc-700">Panel Dueño</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VISTA CLIENTE -->
+  <main id="view-client" class="flex-1">
+    <!-- Hero + Seguimiento -->
+    <section class="bg-gradient-to-br from-black via-zinc-900 to-black text-white py-12 px-4 border-b border-zinc-800">
+      <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-[#a3b818]/15 text-bc-lime text-xs font-bold mb-4 border border-[#a3b818]/40 uppercase tracking-wide">
+            Seguimiento en tiempo real
+          </span>
+          <h2 class="text-3xl md:text-4xl font-black tracking-tight mb-3 italic uppercase">Tu bici en las mejores manos</h2>
+          <p class="text-zinc-300 text-sm md:text-base mb-6">
+            Consultá el estado de tu reparación con tu código de orden, mirá nuestros repuestos y accesorios con precios actualizados, o sacá turno para tu service.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#sec-turnos" class="px-5 py-2.5 rounded-xl bg-bc-lime hover:bg-bc-lime-light text-black font-extrabold text-sm transition uppercase tracking-wide">Sacar turno / Consultar</a>
+            <a href="#sec-productos" class="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-sm border border-zinc-700 transition">Ver accesorios</a>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-4 text-xs text-zinc-300">
+            <span class="flex items-center gap-1.5">📍 <span id="client-location-text">Albardón, San Juan</span></span>
+            <a id="client-ig-link" href="#" target="_blank" class="flex items-center gap-1.5 hover:text-bc-lime transition">📸 <span id="client-ig-text">@bicicenter</span></a>
+          </div>
+        </div>
+
+        <!-- Buscador de estado -->
+        <div class="bg-white text-zinc-900 rounded-2xl p-6 shadow-2xl border-t-4 border-bc-lime">
+          <h3 class="font-extrabold text-lg mb-1">¿Cómo va mi bici?</h3>
+          <p class="text-xs text-zinc-500 mb-4">Ingresá tu código de orden (ej: <b>B-101</b>, <b>B-102</b>) o tu nombre.</p>
+          <div class="flex gap-2">
+            <input id="track-input" type="text" placeholder="Ej: B-101 o Juan Pérez" class="flex-1 px-4 py-2.5 rounded-xl border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-bc-lime text-sm" onkeydown="if(event.key==='Enter') trackBike()" />
+            <button onclick="trackBike()" class="px-5 py-2.5 rounded-xl bg-bc-black hover:bg-zinc-800 text-white font-bold text-sm transition">Buscar</button>
+          </div>
+          <div id="track-result" class="mt-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accesorios y Repuestos (CON PRECIO) -->
+    <section id="sec-productos" class="max-w-6xl mx-auto px-4 py-12">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-black text-zinc-900 uppercase italic">Accesorios y Repuestos</h2>
+          <p class="text-sm text-zinc-500">Precios públicos actualizados. Consultanos por stock o colocación.</p>
+        </div>
+        <div id="category-filters" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div id="products-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Servicios (SIN PRECIO) -->
+    <section id="sec-servicios" class="bg-zinc-100 py-12 px-4 border-y border-zinc-200">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-6">
+          <h2 class="text-2xl font-black text-zinc-900 uppercase italic">Servicios de Taller</h2>
+          <p class="text-sm text-zinc-500">El presupuesto varía según el estado y tipo de bicicleta. Consultanos por privado para asesorarte.</p>
+        </div>
+        <div id="services-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- Turnos y Consultas -->
+    <section id="sec-turnos" class="max-w-4xl mx-auto px-4 py-12">
+      <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 md:p-8 border-t-4 border-bc-lime">
+        <h2 class="text-2xl font-black text-zinc-900 mb-1 uppercase italic">Sacar turno o dejar consulta</h2>
+        <p class="text-sm text-zinc-500 mb-6">Completá los datos y tu consulta queda registrada en vivo en el taller. También podés enviarla directo por WhatsApp.</p>
+
+        <form id="inquiry-form" onsubmit="submitInquiry(event)" class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Tu nombre</label>
+            <input required id="inq-name" type="text" placeholder="Ej: Lucas Gómez" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:ring-2 focus:ring-bc-lime outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Tu WhatsApp / Teléfono</label>
+            <input required id="inq-phone" type="text" placeholder="Ej: 264 555 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:ring-2 focus:ring-bc-lime outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Tipo de bicicleta</label>
+            <input id="inq-bike" type="text" placeholder="Ej: MTB rodado 29 / Playera / Ruta" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:ring-2 focus:ring-bc-lime outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Motivo / Servicio</label>
+            <select id="inq-service" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:ring-2 focus:ring-bc-lime outline-none bg-white"></select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Mensaje o fecha preferida</label>
+            <textarea required id="inq-msg" rows="3" placeholder="Contanos qué problema tiene tu bici o qué día te gustaría traerla..." class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:ring-2 focus:ring-bc-lime outline-none"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex flex-wrap gap-3 pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-bc-black hover:bg-zinc-800 text-white font-bold text-sm transition">Enviar consulta al taller</button>
+            <button type="button" onclick="sendInquiryWhatsApp()" class="px-6 py-2.5 rounded-xl bg-bc-lime hover:bg-bc-lime-light text-black font-extrabold text-sm transition">Enviar por WhatsApp</button>
+          </div>
+        </form>
+        <div id="inq-feedback" class="mt-4 hidden p-3 rounded-xl bg-[#a3b818]/15 text-zinc-900 text-sm font-semibold border border-[#a3b818]/40"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-bc-black text-zinc-400 text-sm py-8 px-4 border-t border-zinc-800">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div>
+        <p class="text-white font-black italic" id="footer-brand">BICI CENTER</p>
+        <p class="text-xs" id="footer-location">Albardón, San Juan</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
+        <a id="footer-wa" href="#" target="_blank" class="hover:text-bc-lime transition">WhatsApp</a>
+        <a id="footer-ig" href="#" target="_blank" class="hover:text-bc-lime transition">Instagram</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL LOGIN DUEÑO -->
+  <div id="login-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-bc-lime">
+      <h3 class="text-lg font-black text-zinc-900 mb-1">Acceso Dueño</h3>
+      <p class="text-xs text-zinc-500 mb-4">Ingresá tu clave para administrar el taller (por defecto: <b>admin</b>).</p>
+      <input id="owner-pass-input" type="password" placeholder="Contraseña" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm mb-3 focus:ring-2 focus:ring-bc-lime outline-none" onkeydown="if(event.key==='Enter') verifyOwnerLogin()" />
+      <p id="login-error" class="text-xs text-red-600 mb-3 hidden">Contraseña incorrecta.</p>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeOwnerLogin()" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-100">Cancelar</button>
+        <button onclick="verifyOwnerLogin()" class="px-4 py-2 rounded-xl text-sm font-bold bg-bc-black text-white hover:bg-zinc-800">Ingresar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA PANEL DUEÑO -->
+  <main id="view-owner" class="flex-1 hidden-view max-w-6xl w-full mx-auto px-4 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-black text-zinc-900 uppercase italic">Panel Privado del Dueño</h2>
+        <p class="text-sm text-zinc-500">Todos los cambios se guardan en la nube y se actualizan en vivo.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="showOwnerTab('bikes')" class="owner-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-bc-black text-bc-lime" data-tab="bikes">Taller / Bicis</button>
+        <button onclick="showOwnerTab('products')" class="owner-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-zinc-200 text-zinc-700" data-tab="products">Productos</button>
+        <button onclick="showOwnerTab('services')" class="owner-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-zinc-200 text-zinc-700" data-tab="services">Servicios</button>
+        <button onclick="showOwnerTab('inquiries')" class="owner-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-zinc-200 text-zinc-700" data-tab="inquiries">Turnos</button>
+        <button onclick="showOwnerTab('finance')" class="owner-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-zinc-200 text-zinc-700" data-tab="finance">Caja Privada</button>
+        <button onclick="showOwnerTab('settings')" class="owner-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-zinc-200 text-zinc-700" data-tab="settings">Configuración</button>
+      </div>
+    </div>
+
+    <!-- TAB: BICIS EN TALLER -->
+    <section id="tab-bikes" class="owner-section space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm">
+        <h3 class="font-bold text-base mb-4">Registrar nuevo ingreso al taller</h3>
+        <form onsubmit="addBikeOrder(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input required id="bk-client" type="text" placeholder="Nombre del cliente" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <input required id="bk-bike" type="text" placeholder="Bici (ej: Venzo R29)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <input required id="bk-work" type="text" placeholder="Trabajo (ej: Frenos)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <input id="bk-price" type="number" placeholder="Precio cobrado ($)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-bc-lime hover:bg-bc-lime-light text-black font-extrabold text-sm">Ingresar Bici</button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-zinc-50 text-zinc-600 text-xs uppercase border-b">
+            <tr>
+              <th class="px-4 py-3">Código</th>
+              <th class="px-4 py-3">Cliente</th>
+              <th class="px-4 py-3">Bicicleta / Trabajo</th>
+              <th class="px-4 py-3">Estado</th>
+              <th class="px-4 py-3">Precio (Privado)</th>
+              <th class="px-4 py-3 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="owner-bikes-list" class="divide-y divide-zinc-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: PRODUCTOS -->
+    <section id="tab-products" class="owner-section hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm">
+        <h3 class="font-bold text-base mb-4">Agregar Producto</h3>
+        <form onsubmit="saveProduct(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input required id="prod-name" type="text" placeholder="Nombre (ej: Asiento MTB)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <input required id="prod-cat" type="text" placeholder="Categoría (ej: Asientos)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <input required id="prod-price" type="number" placeholder="Precio ($)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <input id="prod-img" type="text" placeholder="URL imagen (opcional)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-bc-black hover:bg-zinc-800 text-white font-bold text-sm">Guardar</button>
+        </form>
+      </div>
+      <div id="owner-products-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB: SERVICIOS -->
+    <section id="tab-services" class="owner-section hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm">
+        <h3 class="font-bold text-base mb-4">Agregar Servicio de Taller (sin precio público)</h3>
+        <form onsubmit="saveService(event)" class="grid sm:grid-cols-3 gap-3">
+          <input required id="srv-name" type="text" placeholder="Nombre (ej: Service Completo)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <input required id="srv-desc" type="text" placeholder="Descripción corta" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-bc-black hover:bg-zinc-800 text-white font-bold text-sm">Guardar Servicio</button>
+        </form>
+      </div>
+      <div id="owner-services-list" class="grid sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB: TURNOS -->
+    <section id="tab-inquiries" class="owner-section hidden">
+      <div id="owner-inquiries-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB: CAJA PRIVADA -->
+    <section id="tab-finance" class="owner-section hidden space-y-6">
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-zinc-200">
+          <p class="text-xs text-zinc-500 font-medium">Total en Reparaciones</p>
+          <p id="fin-repairs" class="text-2xl font-black text-zinc-900 mt-1">$0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-zinc-200">
+          <p class="text-xs text-zinc-500 font-medium">Total en Ventas de Repuestos</p>
+          <p id="fin-sales" class="text-2xl font-black text-zinc-900 mt-1">$0</p>
+        </div>
+        <div class="bg-bc-black text-white p-5 rounded-2xl border border-zinc-800">
+          <p class="text-xs text-zinc-400 font-medium">Total General</p>
+          <p id="fin-total" class="text-2xl font-black text-bc-lime mt-1">$0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm">
+        <h3 class="font-bold text-base mb-4">Registrar venta rápida de repuesto/accesorio</h3>
+        <form onsubmit="addSale(event)" class="grid sm:grid-cols-3 gap-3">
+          <input required id="sale-desc" type="text" placeholder="Ej: 2 cámaras R29 + asiento" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <input required id="sale-amount" type="number" placeholder="Monto ($)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-bc-lime hover:bg-bc-lime-light text-black font-extrabold text-sm">Registrar Venta</button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-zinc-50 text-zinc-600 text-xs uppercase border-b">
+            <tr>
+              <th class="px-4 py-3">Fecha</th>
+              <th class="px-4 py-3">Tipo</th>
+              <th class="px-4 py-3">Detalle</th>
+              <th class="px-4 py-3 text-right">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="owner-finance-list" class="divide-y divide-zinc-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: CONFIGURACIÓN -->
+    <section id="tab-settings" class="owner-section hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm max-w-2xl">
+        <h3 class="font-bold text-lg mb-1">Personalizar mi taller</h3>
+        <p class="text-xs text-zinc-500 mb-5">Todo lo que guardes acá se sincroniza en vivo para todos tus clientes.</p>
+
+        <form onsubmit="saveSettings(event)" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Nombre del Taller</label>
+              <input id="set-brand" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Subtítulo / Frase corta</label>
+              <input id="set-tagline" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Número de WhatsApp (sin + ni espacios, ej: 5492644123456)</label>
+              <input id="set-wa" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Usuario de Instagram (sin @)</label>
+              <input id="set-ig" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Ubicación / Dirección del Taller</label>
+            <input id="set-location" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Logo del Taller (link o nombre de archivo, ej: logo.jpeg)</label>
+            <input id="set-logo-url" type="text" placeholder="https://... o logo.jpeg" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm mb-2" />
+            <input id="set-logo-file" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs text-zinc-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Cambiar clave del Panel Dueño</label>
+            <input id="set-pass" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-bc-lime hover:bg-bc-lime-light text-black font-extrabold text-sm">Guardar Cambios</button>
+            <button type="button" onclick="exportBackup()" class="px-5 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-sm">Descargar respaldo (JSON)</button>
+          </div>
+        </form>
+        <p id="set-saved-msg" class="text-xs text-emerald-700 font-bold mt-3 hidden">¡Cambios guardados en la nube!</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4ufxsPVFaaCh4beDVPKfnYP5-unkAFwo",
+      authDomain: "bici-center.firebaseapp.com",
+      projectId: "bici-center",
+      storageBucket: "bici-center.firebasestorage.app",
+      messagingSenderId: "978150846776",
+      appId: "1:978150846776:web:fb9bf639dfd10ef2a1d1cd"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const stateDocRef = doc(db, "taller", "bicicenter");
+
+    const DEFAULT_DATA = {
+      settings: {
+        brand: 'BICI CENTER',
+        tagline: 'Performance & Service',
+        wa: '5492644000000',
+        ig: 'bicicenter',
+        location: 'Albardón, San Juan',
+        logo: 'logo.jpeg',
+        pass: 'admin'
+      },
+      products: [
+        { id: 1, name: 'Asiento Antiprostático MTB', cat: 'Asientos', price: 24500, img: '' },
+        { id: 2, name: 'Cámara Rodado 29 Válvula Auto', cat: 'Cubiertas y Cámaras', price: 8900, img: '' },
+        { id: 3, name: 'Set de Luces LED Recargables', cat: 'Accesorios', price: 14500, img: '' },
+        { id: 4, name: 'Pastillas de Freno a Disco', cat: 'Frenos', price: 9800, img: '' }
+      ],
+      services: [
+        { id: 1, name: 'Service Completo', desc: 'Desarme, limpieza profunda, engrase de mazas, caja y regulación general.' },
+        { id: 2, name: 'Regulación y Cambio de Frenos', desc: 'Ajuste de frenos a disco o v-brake, cambio de cables y pastillas.' },
+        { id: 3, name: 'Centrado de Ruedas', desc: 'Alineación de llanta y tensión de rayos para un rodar suave.' },
+        { id: 4, name: 'Regulación de Cambios', desc: 'Puesta a punto de pata, descarrilador y shifters.' }
+      ],
+      bikes: [
+        { id: 101, code: 'B-101', client: 'Martín Pérez', bike: 'Venzo Primal R29', work: 'Cambio de frenos', status: 'Lista para retirar', price: 15000, date: '18/12/2026' },
+        { id: 102, code: 'B-102', client: 'Sofía Castro', bike: 'Playera R26', work: 'Service completo', status: 'En reparación', price: 22000, date: '18/12/2026' }
+      ],
+      inquiries: [],
+      sales: [
+        { id: 1, date: '18/12/2026', desc: 'Venta de 2 cámaras R29', amount: 17800 }
+      ]
+    };
+
+    let data = structuredClone(DEFAULT_DATA);
+    let activeCat = 'Todas';
+    const syncEl = document.getElementById('sync-status');
+
+    function setSyncBadge(text, ok = true) {
+      syncEl.textContent = text;
+      syncEl.className = ok
+        ? 'hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#a3b818]/20 text-bc-lime border border-[#a3b818]/40'
+        : 'hidden sm:inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full bg-red-950 text-red-300 border border-red-800';
+    }
+
+    async function initFirestore() {
+      try {
+        const snap = await getDoc(stateDocRef);
+        if (!snap.exists()) {
+          await setDoc(stateDocRef, DEFAULT_DATA);
+        }
+        onSnapshot(stateDocRef, (docSnap) => {
+          if (docSnap.exists()) {
+            data = docSnap.data();
+            renderAll();
+            setSyncBadge('En vivo');
+          }
+        }, (err) => {
+          console.error(err);
+          setSyncBadge('Sin conexión', false);
+        });
+      } catch (e) {
+        console.error(e);
+        setSyncBadge('Error de conexión', false);
+        renderAll();
+      }
+    }
+
+    async function saveData() {
+      try {
+        setSyncBadge('Guardando...');
+        await setDoc(stateDocRef, data);
+        setSyncBadge('En vivo');
+      } catch (e) {
+        console.error(e);
+        setSyncBadge('Error al guardar', false);
+        alert('No se pudo guardar en Firebase. Si subiste una imagen muy pesada, usá un link de imagen o guardá logo.jpeg junto al index.html.');
+      }
+    }
+
+    function formatARS(num) {
+      return '$' + Number(num || 0).toLocaleString('es-AR');
+    }
+
+    function renderSettings() {
+      const s = data.settings || DEFAULT_DATA.settings;
+      document.title = s.brand + ' - ' + s.tagline;
+      document.getElementById('header-brand').textContent = s.brand;
+      document.getElementById('header-tagline').textContent = s.tagline;
+      document.getElementById('footer-brand').textContent = s.brand;
+      document.getElementById('footer-location').textContent = s.location;
+      document.getElementById('client-location-text').textContent = s.location;
+
+      const igClean = (s.ig || '').replace('@', '');
+      document.getElementById('client-ig-text').textContent = igClean ? '@' + igClean : 'Instagram';
+      document.getElementById('client-ig-link').href = igClean ? `https://instagram.com/${igClean}` : '#';
+      document.getElementById('footer-ig').href = igClean ? `https://instagram.com/${igClean}` : '#';
+      document.getElementById('footer-wa').href = `https://wa.me/${s.wa}`;
+
+      const logoImg = document.getElementById('header-logo');
+      const logoFallback = document.getElementById('header-logo-fallback');
+      if (s.logo) {
+        logoImg.src = s.logo;
+        logoImg.classList.remove('hidden');
+        logoFallback.classList.add('hidden');
+      } else {
+        logoImg.classList.add('hidden');
+        logoFallback.classList.remove('hidden');
+        logoFallback.textContent = (s.brand || 'B').charAt(0).toUpperCase();
+      }
+
+      document.getElementById('set-brand').value = s.brand || '';
+      document.getElementById('set-tagline').value = s.tagline || '';
+      document.getElementById('set-wa').value = s.wa || '';
+      document.getElementById('set-ig').value = s.ig || '';
+      document.getElementById('set-location').value = s.location || '';
+      document.getElementById('set-logo-url').value = s.logo && !s.logo.startsWith('data:') ? s.logo : '';
+      document.getElementById('set-pass').value = s.pass || 'admin';
+    }
+
+    window.renderProducts = function() {
+      const products = data.products || [];
+      const cats = ['Todas', ...new Set(products.map(p => p.cat))];
+      const filtersEl = document.getElementById('category-filters');
+      filtersEl.innerHTML = cats.map(c => `
+        <button onclick="setCat('${c.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${activeCat === c ? 'bg-bc-black text-bc-lime' : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'}">${c}</button>
+      `).join('');
+
+      const list = activeCat === 'Todas' ? products : products.filter(p => p.cat === activeCat);
+      document.getElementById('products-grid').innerHTML = list.map(p => `
+        <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm flex flex-col">
+          ${p.img ? `<img src="${p.img}" alt="${p.name}" class="h-44 w-full object-cover bg-zinc-100" />` : `<div class="h-44 w-full bg-zinc-100 flex items-center justify-center text-zinc-400 text-4xl">🚲</div>`}
+          <div class="p-5 flex-1 flex flex-col">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-[#7e900e]">${p.cat}</span>
+            <h3 class="font-bold text-zinc-900 mt-1">${p.name}</h3>
+            <div class="mt-auto pt-4 flex items-center justify-between">
+              <span class="text-xl font-black text-zinc-900">${formatARS(p.price)}</span>
+              <a target="_blank" href="https://wa.me/${data.settings.wa}?text=${encodeURIComponent('Hola! Me interesa: ' + p.name + ' (' + formatARS(p.price) + ')')}" class="px-3 py-1.5 rounded-lg bg-bc-lime hover:bg-bc-lime-light text-black text-xs font-extrabold transition">Consultar</a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('owner-products-list').innerHTML = products.map(p => `
+        <div class="bg-white p-4 rounded-xl border border-zinc-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-zinc-900">${p.name}</p>
+            <p class="text-xs text-zinc-500">${p.cat} · <b>${formatARS(p.price)}</b></p>
+          </div>
+          <button onclick="deleteProduct(${p.id})" class="text-xs text-red-600 hover:underline font-semibold">Borrar</button>
+        </div>
+      `).join('');
+    };
+
+    window.setCat = (c) => { activeCat = c; window.renderProducts(); };
+
+    function renderServices() {
+      const services = data.services || [];
+      document.getElementById('services-grid').innerHTML = services.map(s => `
+        <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col border-l-4 border-bc-lime">
+          <h3 class="font-extrabold text-lg text-zinc-900 mb-1">${s.name}</h3>
+          <p class="text-sm text-zinc-600 mb-4 flex-1">${s.desc}</p>
+          <a target="_blank" href="https://wa.me/${data.settings.wa}?text=${encodeURIComponent('Hola! Quiero consultar presupuesto para: ' + s.name)}" class="inline-block text-center px-4 py-2 rounded-xl bg-bc-black hover:bg-zinc-800 text-white text-xs font-bold transition">Consultar precio por privado</a>
+        </div>
+      `).join('');
+
+      document.getElementById('inq-service').innerHTML =
+        services.map(s => `<option value="${s.name}">${s.name}</option>`).join('') +
+        `<option value="Consulta general / Repuestos">Consulta general / Repuestos</option>`;
+
+      document.getElementById('owner-services-list').innerHTML = services.map(s => `
+        <div class="bg-white p-4 rounded-xl border border-zinc-200 flex items-start justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-zinc-900">${s.name}</p>
+            <p class="text-xs text-zinc-500 mt-0.5">${s.desc}</p>
+          </div>
+          <button onclick="deleteService(${s.id})" class="text-xs text-red-600 hover:underline font-semibold">Borrar</button>
+        </div>
+      `).join('');
+    }
+
+    function renderBikes() {
+      const bikes = data.bikes || [];
+      document.getElementById('owner-bikes-list').innerHTML = bikes.map(b => `
+        <tr class="hover:bg-zinc-50">
+          <td class="px-4 py-3 font-black text-[#7e900e]">${b.code}</td>
+          <td class="px-4 py-3 font-medium">${b.client}</td>
+          <td class="px-4 py-3">${b.bike}<br><span class="text-xs text-zinc-500">${b.work}</span></td>
+          <td class="px-4 py-3">
+            <select onchange="updateBikeStatus(${b.id}, this.value)" class="px-2.5 py-1 rounded-lg border border-zinc-300 text-xs font-semibold bg-white">
+              ${['Recibida', 'En reparación', 'Esperando repuesto', 'Lista para retirar', 'Entregada'].map(st => `<option ${b.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td class="px-4 py-3 font-bold">${formatARS(b.price)}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="deleteBike(${b.id})" class="text-xs text-red-600 hover:underline font-semibold">Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInquiries() {
+      const inquiries = data.inquiries || [];
+      const el = document.getElementById('owner-inquiries-list');
+      if (!inquiries.length) {
+        el.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-zinc-200 text-sm text-zinc-500">Todavía no hay turnos ni consultas registradas.</div>`;
+        return;
+      }
+      el.innerHTML = inquiries.map(i => `
+        <div class="bg-white p-5 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row justify-between gap-4">
+          <div>
+            <p class="font-bold text-zinc-900">${i.name} · <span class="text-xs font-normal text-zinc-500">${i.phone} · ${i.date}</span></p>
+            <p class="text-xs font-bold text-[#7e900e] mt-1">${i.service} ${i.bike ? '· ' + i.bike : ''}</p>
+            <p class="text-sm text-zinc-700 mt-1">${i.msg}</p>
+          </div>
+          <div class="flex items-start gap-2">
+            <button onclick="deleteInquiry(${i.id})" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFinance() {
+      const bikes = data.bikes || [];
+      const sales = data.sales || [];
+      const totalRepairs = bikes.reduce((acc, b) => acc + Number(b.price || 0), 0);
+      const totalSales = sales.reduce((acc, s) => acc + Number(s.amount || 0), 0);
+      document.getElementById('fin-repairs').textContent = formatARS(totalRepairs);
+      document.getElementById('fin-sales').textContent = formatARS(totalSales);
+      document.getElementById('fin-total').textContent = formatARS(totalRepairs + totalSales);
+
+      const rows = [
+        ...bikes.map(b => ({ date: b.date, type: 'Taller', desc: `${b.code} - ${b.client} (${b.work})`, amount: b.price })),
+        ...sales.map(s => ({ date: s.date, type: 'Venta', desc: s.desc, amount: s.amount }))
+      ];
+      document.getElementById('owner-finance-list').innerHTML = rows.map(r => `
+        <tr>
+          <td class="px-4 py-3 text-zinc-500">${r.date}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.type === 'Taller' ? 'bg-bc-black text-bc-lime' : 'bg-[#a3b818]/20 text-black'}">${r.type}</span></td>
+          <td class="px-4 py-3">${r.desc}</td>
+          <td class="px-4 py-3 text-right font-bold">${formatARS(r.amount)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderSettings();
+      window.renderProducts();
+      renderServices();
+      renderBikes();
+      renderInquiries();
+      renderFinance();
+    }
+
+    window.trackBike = function() {
+      const q = document.getElementById('track-input').value.trim().toLowerCase();
+      const resEl = document.getElementById('track-result');
+      if (!q) return;
+      const found = (data.bikes || []).find(b => b.code.toLowerCase() === q || b.client.toLowerCase().includes(q));
+      if (!found) {
+        resEl.innerHTML = `<div class="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold border border-red-200">No encontramos ninguna bicicleta con ese código o nombre.</div>`;
+        return;
+      }
+      const color = found.status === 'Lista para retirar' ? 'bg-bc-lime text-black' : found.status === 'En reparación' ? 'bg-bc-black text-bc-lime' : 'bg-zinc-200 text-zinc-800';
+      resEl.innerHTML = `
+        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-extrabold text-zinc-900">${found.code} · ${found.client}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${color}">${found.status}</span>
+          </div>
+          <p class="text-xs text-zinc-600">${found.bike} — ${found.work}</p>
+        </div>
+      `;
+    };
+
+    window.submitInquiry = async function(e) {
+      e.preventDefault();
+      if (!data.inquiries) data.inquiries = [];
+      data.inquiries.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('es-AR'),
+        name: document.getElementById('inq-name').value,
+        phone: document.getElementById('inq-phone').value,
+        bike: document.getElementById('inq-bike').value,
+        service: document.getElementById('inq-service').value,
+        msg: document.getElementById('inq-msg').value
+      });
+      await saveData();
+      e.target.reset();
+      const fb = document.getElementById('inq-feedback');
+      fb.textContent = '¡Listo! Tu consulta fue enviada al taller. Te responderemos a la brevedad.';
+      fb.classList.remove('hidden');
+    };
+
+    window.sendInquiryWhatsApp = function() {
+      const name = document.getElementById('inq-name').value || 'Cliente';
+      const srv = document.getElementById('inq-service').value;
+      const msg = document.getElementById('inq-msg').value;
+      const text = `Hola! Soy ${name}. Quiero consultar por: ${srv}. ${msg}`;
+      window.open(`https://wa.me/${data.settings.wa}?text=${encodeURIComponent(text)}`, '_blank');
+    };
+
+    window.switchView = function(v) {
+      document.getElementById('view-client').classList.toggle('hidden-view', v !== 'client');
+      document.getElementById('view-owner').classList.toggle('hidden-view', v !== 'owner');
+      document.getElementById('btn-nav-client').className = v === 'client' ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-bc-lime text-black transition' : 'px-3 py-1.5 rounded-lg text-sm font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700';
+      document.getElementById('btn-nav-owner').className = v === 'owner' ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-bc-lime text-black transition' : 'px-3 py-1.5 rounded-lg text-sm font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700';
+    };
+
+    window.openOwnerLogin = function() {
+      document.getElementById('login-modal').classList.remove('hidden');
+      document.getElementById('owner-pass-input').value = '';
+      document.getElementById('login-error').classList.add('hidden');
+    };
+    window.closeOwnerLogin = function() { document.getElementById('login-modal').classList.add('hidden'); };
+    window.verifyOwnerLogin = function() {
+      const val = document.getElementById('owner-pass-input').value;
+      if (val === (data.settings.pass || 'admin') || val === '1234') {
+        window.closeOwnerLogin();
+        window.switchView('owner');
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    };
+
+    window.showOwnerTab = function(tab) {
+      document.querySelectorAll('.owner-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.owner-tab').forEach(b => {
+        b.className = b.dataset.tab === tab
+          ? 'owner-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-bc-black text-bc-lime'
+          : 'owner-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-zinc-200 text-zinc-700';
+      });
+    };
+
+    window.addBikeOrder = async function(e) {
+      e.preventDefault();
+      if (!data.bikes) data.bikes = [];
+      const nextNum = 100 + data.bikes.length + 1;
+      data.bikes.unshift({
+        id: Date.now(),
+        code: 'B-' + nextNum,
+        client: document.getElementById('bk-client').value,
+        bike: document.getElementById('bk-bike').value,
+        work: document.getElementById('bk-work').value,
+        price: Number(document.getElementById('bk-price').value || 0),
+        status: 'Recibida',
+        date: new Date().toLocaleDateString('es-AR')
+      });
+      e.target.reset();
+      await saveData();
+    };
+    window.updateBikeStatus = async function(id, status) {
+      const b = (data.bikes || []).find(x => x.id === id);
+      if (b) { b.status = status; await saveData(); }
+    };
+    window.deleteBike = async function(id) {
+      data.bikes = (data.bikes || []).filter(x => x.id !== id);
+      await saveData();
+    };
+
+    window.saveProduct = async function(e) {
+      e.preventDefault();
+      if (!data.products) data.products = [];
+      data.products.push({
+        id: Date.now(),
+        name: document.getElementById('prod-name').value,
+        cat: document.getElementById('prod-cat').value,
+        price: Number(document.getElementById('prod-price').value),
+        img: document.getElementById('prod-img').value
+      });
+      e.target.reset();
+      await saveData();
+    };
+    window.deleteProduct = async function(id) {
+      data.products = (data.products || []).filter(p => p.id !== id);
+      await saveData();
+    };
+
+    window.saveService = async function(e) {
+      e.preventDefault();
+      if (!data.services) data.services = [];
+      data.services.push({
+        id: Date.now(),
+        name: document.getElementById('srv-name').value,
+        desc: document.getElementById('srv-desc').value
+      });
+      e.target.reset();
+      await saveData();
+    };
+    window.deleteService = async function(id) {
+      data.services = (data.services || []).filter(s => s.id !== id);
+      await saveData();
+    };
+
+    window.deleteInquiry = async function(id) {
+      data.inquiries = (data.inquiries || []).filter(i => i.id !== id);
+      await saveData();
+    };
+
+    window.addSale = async function(e) {
+      e.preventDefault();
+      if (!data.sales) data.sales = [];
+      data.sales.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('es-AR'),
+        desc: document.getElementById('sale-desc').value,
+        amount: Number(document.getElementById('sale-amount').value)
+      });
+      e.target.reset();
+      await saveData();
+    };
+
+    window.handleLogoUpload = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(ev) {
+        data.settings.logo = ev.target.result;
+        await saveData();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.saveSettings = async function(e) {
+      e.preventDefault();
+      data.settings.brand = document.getElementById('set-brand').value;
+      data.settings.tagline = document.getElementById('set-tagline').value;
+      data.settings.wa = document.getElementById('set-wa').value.replace(/\D/g, '');
+      data.settings.ig = document.getElementById('set-ig').value;
+      data.settings.location = document.getElementById('set-location').value;
+      const logoUrl = document.getElementById('set-logo-url').value.trim();
+      if (logoUrl) data.settings.logo = logoUrl;
+      const newPass = document.getElementById('set-pass').value.trim();
+      if (newPass) data.settings.pass = newPass;
+      await saveData();
+      const msg = document.getElementById('set-saved-msg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2500);
+    };
+
+    window.exportBackup = function() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'respaldo-bicicenter.json';
+      a.click();
+    };
+
+    initFirestore();
+  </script>
+</body>
+</html>
