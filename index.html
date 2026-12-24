@@ -150,7 +150,13 @@
       </div>
     </div>
   </footer>
-
+<!-- MODAL DETALLE DE PRODUCTO -->
+  <div id="product-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeProductModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border-t-4 border-bc-lime relative">
+      <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 h-9 w-9 rounded-full bg-black/70 hover:bg-black text-white font-bold text-lg flex items-center justify-center transition">✕</button>
+      <div id="product-modal-content"></div>
+    </div>
+  </div>
   <!-- MODAL LOGIN DUEÑO -->
   <div id="login-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-bc-lime">
@@ -508,14 +514,14 @@
 
       const list = activeCat === 'Todas' ? products : products.filter(p => p.cat === activeCat);
       document.getElementById('products-grid').innerHTML = list.map(p => `
-        <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm flex flex-col">
-          ${p.img ? `<img src="${p.img}" alt="${p.name}" class="h-44 w-full object-cover bg-zinc-100" />` : `<div class="h-44 w-full bg-zinc-100 flex items-center justify-center text-zinc-400 text-4xl">🚲</div>`}
+        <div onclick="openProductModal(${p.id})" class="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm flex flex-col cursor-pointer hover:shadow-md hover:border-bc-lime transition group">
+          ${p.img ? `<div class="h-52 w-full bg-zinc-950 flex items-center justify-center overflow-hidden p-2"><img src="${p.img}" alt="${p.name}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition duration-300" /></div>` : `<div class="h-52 w-full bg-zinc-100 flex items-center justify-center text-zinc-400 text-4xl">🚲</div>`}
           <div class="p-5 flex-1 flex flex-col">
             <span class="text-[11px] font-bold uppercase tracking-wide text-[#7e900e]">${p.cat}</span>
             <h3 class="font-bold text-zinc-900 mt-1">${p.name}</h3>
-            <div class="mt-auto pt-4 flex items-center justify-between">
+            <div class="mt-auto pt-4 flex items-center justify-between gap-2">
               <span class="text-xl font-black text-zinc-900">${formatARS(p.price)}</span>
-              <a target="_blank" href="https://wa.me/${data.settings.wa}?text=${encodeURIComponent('Hola! Me interesa: ' + p.name + ' (' + formatARS(p.price) + ')')}" class="px-3 py-1.5 rounded-lg bg-bc-lime hover:bg-bc-lime-light text-black text-xs font-extrabold transition">Consultar</a>
+              <a target="_blank" onclick="event.stopPropagation()" href="https://wa.me/${data.settings.wa}?text=${encodeURIComponent('Hola! Me interesa: ' + p.name + ' (' + formatARS(p.price) + ')')}" class="px-3 py-1.5 rounded-lg bg-bc-lime hover:bg-bc-lime-light text-black text-xs font-extrabold transition">Consultar</a>
             </div>
           </div>
         </div>
@@ -536,7 +542,58 @@
     };
 
     window.setCat = (c) => { activeCat = c; window.renderProducts(); };
+window.openProductModal = function(id) {
+      const products = data.products || [];
+      const p = products.find(x => x.id === id);
+      if (!p) return;
 
+      // Buscar hasta 3 productos de la misma categoría (si no hay suficientes, rellena con otros)
+      let related = products.filter(x => x.id !== id && x.cat.toLowerCase() === p.cat.toLowerCase()).slice(0, 3);
+      if (related.length < 3) {
+        const others = products.filter(x => x.id !== id && !related.some(r => r.id === x.id)).slice(0, 3 - related.length);
+        related = [...related, ...others];
+      }
+
+      const relatedHtml = related.length ? `
+        <div class="border-t border-zinc-200 pt-5 mt-6">
+          <h4 class="text-sm font-black uppercase italic text-zinc-900 mb-3">Productos similares</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            ${related.map(r => `
+              <div onclick="openProductModal(${r.id})" class="bg-zinc-50 rounded-xl border border-zinc-200 overflow-hidden cursor-pointer hover:border-bc-lime transition flex flex-col">
+                ${r.img ? `<div class="h-24 w-full bg-zinc-950 flex items-center justify-center p-1"><img src="${r.img}" alt="${r.name}" class="max-h-full max-w-full object-contain" /></div>` : `<div class="h-24 w-full bg-zinc-100 flex items-center justify-center text-2xl">🚲</div>`}
+                <div class="p-2.5 flex-1 flex flex-col">
+                  <p class="text-[11px] font-bold text-zinc-900 leading-tight line-clamp-2">${r.name}</p>
+                  <p class="text-xs font-black text-[#7e900e] mt-auto pt-1">${formatARS(r.price)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('product-modal-content').innerHTML = `
+        <div class="bg-zinc-950 w-full flex items-center justify-center p-4 max-h-[55vh] overflow-hidden">
+          ${p.img ? `<img src="${p.img}" alt="${p.name}" class="max-h-[48vh] w-auto object-contain rounded-lg" />` : `<div class="h-48 w-full flex items-center justify-center text-6xl text-zinc-600">🚲</div>`}
+        </div>
+        <div class="p-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#7e900e]">${p.cat}</span>
+          <h3 class="text-2xl font-black text-zinc-900 mt-1">${p.name}</h3>
+          <div class="flex flex-wrap items-center justify-between gap-4 mt-4">
+            <span class="text-3xl font-black text-zinc-900">${formatARS(p.price)}</span>
+            <a target="_blank" href="https://wa.me/${data.settings.wa}?text=${encodeURIComponent('Hola! Me interesa el producto: ' + p.name + ' (' + formatARS(p.price) + ')')}" class="px-6 py-3 rounded-xl bg-bc-lime hover:bg-bc-lime-light text-black text-sm font-extrabold uppercase tracking-wide transition">Consultar por WhatsApp</a>
+          </div>
+          ${relatedHtml}
+        </div>
+      `;
+
+      document.getElementById('product-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+
+    window.closeProductModal = function() {
+      document.getElementById('product-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    };
     function renderServices() {
       const services = data.services || [];
       document.getElementById('services-grid').innerHTML = services.map(s => `
