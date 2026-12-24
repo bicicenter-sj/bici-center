@@ -215,13 +215,15 @@
     <!-- TAB: PRODUCTOS -->
     <section id="tab-products" class="owner-section hidden space-y-6">
       <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm">
-        <h3 class="font-bold text-base mb-4">Agregar Producto</h3>
-        <form onsubmit="saveProduct(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <h3 id="prod-form-title" class="font-bold text-base mb-4">Agregar Producto</h3>
+        <form onsubmit="saveProduct(event)" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <input type="hidden" id="prod-id" />
           <input required id="prod-name" type="text" placeholder="Nombre (ej: Asiento MTB)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
           <input required id="prod-cat" type="text" placeholder="Categoría (ej: Asientos)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
           <input required id="prod-price" type="number" placeholder="Precio ($)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
           <input id="prod-img" type="text" placeholder="URL imagen (opcional)" class="px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-bc-black hover:bg-zinc-800 text-white font-bold text-sm">Guardar</button>
+          <button id="prod-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-bc-black hover:bg-zinc-800 text-white font-bold text-sm">Guardar</button>
+          <button id="prod-cancel-btn" type="button" onclick="cancelEditProduct()" class="hidden px-4 py-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-bold text-sm">Cancelar</button>
         </form>
       </div>
       <div id="owner-products-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -519,13 +521,16 @@
         </div>
       `).join('');
 
-      document.getElementById('owner-products-list').innerHTML = products.map(p => `
+     document.getElementById('owner-products-list').innerHTML = products.map(p => `
         <div class="bg-white p-4 rounded-xl border border-zinc-200 flex items-center justify-between gap-3">
           <div>
             <p class="font-bold text-sm text-zinc-900">${p.name}</p>
             <p class="text-xs text-zinc-500">${p.cat} · <b>${formatARS(p.price)}</b></p>
           </div>
-          <button onclick="deleteProduct(${p.id})" class="text-xs text-red-600 hover:underline font-semibold">Borrar</button>
+          <div class="flex items-center gap-3">
+            <button onclick="editProduct(${p.id})" class="text-xs text-[#7e900e] hover:underline font-bold">Editar</button>
+            <button onclick="deleteProduct(${p.id})" class="text-xs text-red-600 hover:underline font-semibold">Borrar</button>
+          </div>
         </div>
       `).join('');
     };
@@ -744,17 +749,52 @@
       await saveData();
     };
 
+   window.editProduct = function(id) {
+      const p = (data.products || []).find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('prod-id').value = p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-cat').value = p.cat;
+      document.getElementById('prod-price').value = p.price;
+      document.getElementById('prod-img').value = p.img || '';
+      document.getElementById('prod-form-title').textContent = 'Editar Producto';
+      document.getElementById('prod-submit-btn').textContent = 'Actualizar';
+      document.getElementById('prod-cancel-btn').classList.remove('hidden');
+      document.getElementById('prod-name').focus();
+    };
+
+    window.cancelEditProduct = function() {
+      document.getElementById('prod-id').value = '';
+      document.getElementById('prod-name').value = '';
+      document.getElementById('prod-cat').value = '';
+      document.getElementById('prod-price').value = '';
+      document.getElementById('prod-img').value = '';
+      document.getElementById('prod-form-title').textContent = 'Agregar Producto';
+      document.getElementById('prod-submit-btn').textContent = 'Guardar';
+      document.getElementById('prod-cancel-btn').classList.add('hidden');
+    };
+
     window.saveProduct = async function(e) {
       e.preventDefault();
       if (!data.products) data.products = [];
-      data.products.push({
-        id: Date.now(),
+      const editId = document.getElementById('prod-id').value;
+      const prodData = {
         name: document.getElementById('prod-name').value,
         cat: document.getElementById('prod-cat').value,
         price: Number(document.getElementById('prod-price').value),
         img: document.getElementById('prod-img').value
-      });
-      e.target.reset();
+      };
+
+      if (editId) {
+        const idx = data.products.findIndex(p => String(p.id) === String(editId));
+        if (idx !== -1) {
+          data.products[idx] = { ...data.products[idx], ...prodData };
+        }
+      } else {
+        data.products.push({ id: Date.now(), ...prodData });
+      }
+
+      window.cancelEditProduct();
       await saveData();
     };
     window.deleteProduct = async function(id) {
